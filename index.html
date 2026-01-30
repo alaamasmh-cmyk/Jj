@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبادرة خيرها | تجربة تفاعلية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --main: #1a4d44;
+            --main-light: #2e7d6f;
+            --accent: #ffd700;
+            --glow: rgba(46, 125, 111, 0.5);
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body {
+            background: #050d0c;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* حاوية الـ 3D */
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0b2421 0%, #050d0c 100%);
+        }
+
+        /* الهيدر */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* تصميم اللوجو 3D */
+        .logo-3d-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+
+        .logo-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--glow);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(to bottom, #fff, #4caf94);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            color: var(--accent);
+            margin-bottom: 30px;
+        }
+
+        /* الأزرار */
+        .btn-group { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        .btn {
+            padding: 15px 40px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-main { background: var(--main-light); color: white; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .btn-whatsapp { background: #25D366; color: white; }
+        
+        .btn:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px var(--glow);
+            background: #fff;
+            color: var(--main);
+        }
+
+        /* الأقسام */
+        section { max-width: 1200px; margin: auto; padding: 100px 20px; }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .feature-box {
+            background: rgba(255,255,255,0.03);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.4s;
+        }
+
+        .feature-box:hover {
+            background: var(--main-light);
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .feature-box i {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        /* كروت التواصل */
+        .leader-card {
+            background: rgba(255,255,255,0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border-right: 5px solid var(--accent);
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leader-card:hover {
+            background: rgba(255,255,255,0.15);
+            padding-right: 35px;
+        }
+
+        .call-icon {
+            width: 45px; height: 45px;
+            background: var(--main-light);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; text-decoration: none;
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            background: rgba(0,0,0,0.5);
+            border-top: 1px solid var(--glass);
+        }
+
+        /* تحسين استجابة الموبايل */
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .glass-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<header>
+    <div class="logo-3d-wrapper" id="logo-3d">
+        <div class="logo-text">خ</div>
+    </div>
+    <h1>مبادرة خيرها</h1>
+    <p class="tagline">نزرع أثرًا.. نحصد خيرًا 🌿</p>
+    
+    <div class="btn-group">
+        <a href="#about" class="btn btn-main">اكتشف رؤيتنا</a>
+        <a href="https://chat.whatsapp.com/G8nXncUfBMtLeMMK7vfUnX" class="btn btn-whatsapp">
+            <i class="fab fa-whatsapp"></i> انضم للمجتمع
+        </a>
+    </div>
+</header>
+
+<section id="about">
+    <div class="glass-card">
+        <h2 style="font-size: 2.5rem; margin-bottom: 20px; color: var(--accent);">عن المبادرة ✨</h2>
+        <p style="font-size: 1.3rem; line-height: 1.8; opacity: 0.9;">
+            "خيرها" ليست مجرد مبادرة، بل هي حركة شبابية انطلقت في 2025 لتثبت أن العطاء هو أرقى لغات الإنسانية. نسعى لتمكين الشباب العربي وقيادة التغيير المجتمعي من خلال مشاريع ابتكارية تخدم الإنسان والأرض.
+        </p>
+
+        <div class="grid">
+            <div class="feature-box">
+                <i class="fas fa-seedling"></i>
+                <h3>تنمية مستدامة</h3>
+                <p>مشاريع تهدف لترك أثر يدوم للأجيال القادمة.</p>
+            </div>
+            <div class="feature-box">
+                <i class="fas fa-users"></i>
+                <h3>قيادة شبابية</h3>
+                <p>تمكين طاقات الشباب وتوجيهها نحو الابتكار الاجتماعي.</p>
+            </div>
+            <div class="feature-box">
+                <i class="fas fa-heart"></i>
+                <h3>تكافل اجتماعي</h3>
+                <p>بناء جسور التواصل بين المحسنين والمستحقين.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contact">
+    <h2 style="text-align:center; margin-bottom: 50px; font-size: 2.5rem;">تواصل مع فريق القيادة 👤</h2>
+    <div class="grid">
+        <div class="leader-card">
+            <div>
+                <strong>فرح درويش</strong>
+                <p style="font-size: 0.9rem; opacity: 0.7;">قائد المبادرة</p>
+            </div>
+            <a href="tel:0797411709" class="call-icon"><i class="fas fa-phone"></i></a>
+        </div>
+
+        <div class="leader-card">
+            <div>
+                <strong>ضياء درويش</strong>
+                <p style="font-size: 0.9rem; opacity: 0.7;">تنسيق ومتابعة</p>
+            </div>
+            <a href="tel:0796249707" class="call-icon"><i class="fas fa-phone"></i></a>
+        </div>
+
+        <div class="leader-card">
+            <div>
+                <strong>أحمد درويش</strong>
+                <p style="font-size: 0.9rem; opacity: 0.7;">إدارة المشاريع</p>
+            </div>
+            <a href="tel:0775678064" class="call-icon"><i class="fas fa-phone"></i></a>
+        </div>
+
+        <div class="leader-card">
+            <div>
+                <strong>مجد</strong>
+                <p style="font-size: 0.9rem; opacity: 0.7;">علاقات عامة</p>
+            </div>
+            <a href="tel:0791834936" class="call-icon"><i class="fas fa-phone"></i></a>
+        </div>
+    </div>
+
+    <div style="margin-top: 50px; display: flex; justify-content: center; gap: 20px;">
+        <a href="https://www.instagram.com/khairha2025" style="font-size: 2rem; color: #e1306c;"><i class="fab fa-instagram"></i></a>
+        <a href="https://chat.whatsapp.com/LE6txVd0R5i7Ru8msM6Z1a" style="font-size: 2rem; color: #25D366;"><i class="fab fa-whatsapp"></i></a>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 جميع الحقوق محفوظة لمبادرة خيرها</p>
+    <p style="font-size: 0.8rem; opacity: 0.5; margin-top: 10px;">تم التصميم بتقنيات 3D Web العصرية</p>
+</footer>
+
+<!-- مكتبة Three.js للعمليات الثلاثية الأبعاد -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    // إعدادات المشهد الأساسية
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    // 1. إنشاء الجزيئات الخلفية (Stars/Particles)
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 2000;
+    const posArray = new Float32Array(particlesCount * 3);
+    for(let i=0; i < particlesCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 15;
+    }
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.005,
+        color: '#4caf94',
+        transparent: true,
+        opacity: 0.8
+    });
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    // 2. إنشاء اللوجو الـ 3D التفاعلي (الجرم المركزي)
+    const logoGroup = new THREE.Group();
+    const geo = new THREE.IcosahedronGeometry(1, 1);
+    const mat = new THREE.MeshPhongMaterial({
+        color: 0x2e7d6f,
+        wireframe: true,
+        emissive: 0x1a4d44,
+        shininess: 100
+    });
+    const logoMesh = new THREE.Mesh(geo, mat);
+    logoGroup.add(logoMesh);
+
+    // إضافة إضاءة داخلية للوجو
+    const innerLight = new THREE.PointLight(0xffd700, 2, 10);
+    logoGroup.add(innerLight);
+    scene.add(logoGroup);
+
+    // إضافة إضاءة عامة للمشهد
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(2, 2, 5);
+    scene.add(light);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    camera.position.z = 5;
+
+    // تتبع الماوس
+    let mouseX = 0;
+    let mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) - 0.5;
+        mousey = (e.clientY / window.innerHeight) - 0.5;
+    });
+
+    // دالة التحريك (Animation)
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // دوران اللوجو
+        logoGroup.rotation.y += 0.005;
+        logoGroup.rotation.x += 0.002;
+
+        // تفاعل مع الماوس
+        particlesMesh.rotation.y = mouseX * 0.5;
+        particlesMesh.rotation.x = -mouseY * 0.5;
+        
+        logoGroup.position.x = mouseX * 2;
+        logoGroup.position.y = -mouseY * 2;
+
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // التعامل مع تغيير حجم الشاشة
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ربط الـ 3D بالهيدر (اختياري: تحريك الكاميرا عند السكرول)
+    window.addEventListener('scroll', () => {
+        const scroll = window.scrollY;
+        camera.position.z = 5 + (scroll * 0.01);
+        logoGroup.opacity = 1 - (scroll * 0.002);
+    });
+</script>
+
+</body>
+      </html>
